@@ -743,6 +743,100 @@
 
     .coupon-close:hover { transform: scale(1.04); }
 
+    /* Pre-cover Birthday Passcode Gate */
+    .gate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 20% 15%, #fcecee 0%, var(--bg-cream) 45%, var(--bg-blush) 100%);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .gate-overlay.unlocked {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 390px;
+      padding: 36px 26px 30px;
+      border-radius: 24px;
+      background: rgba(255, 247, 248, 0.92);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      text-align: center;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .gate-card.shake {
+      animation: gateShake 0.42s ease;
+    }
+
+    @keyframes gateShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .gate-inputs {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 22px 0 14px;
+    }
+
+    .gate-field {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gate-field label {
+      font-size: 0.72rem;
+      color: var(--ink-soft);
+    }
+
+    .gate-field input {
+      width: 74px;
+      height: 50px;
+      text-align: center;
+      font-family: 'Cormorant Garamond', 'Noto Sans Thai', serif;
+      font-size: 1.35rem;
+      font-weight: 500;
+      color: var(--ink);
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .gate-field input#gate-year {
+      width: 98px;
+    }
+
+    .gate-field input:focus {
+      border-color: var(--rose-deep);
+      box-shadow: 0 0 0 3px rgba(209, 91, 112, 0.16);
+    }
+
+    .gate-error {
+      min-height: 20px;
+      font-size: 0.82rem;
+      color: var(--rose-deep);
+      margin-bottom: 12px;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .easter-star, .typing-cursor { animation: none; }
       * { transition-duration: 0.05s !important; }
@@ -750,6 +844,31 @@
   </style>
 </head>
 <body>
+  <!-- Pre-cover Birthday Passcode Gate -->
+  <div class="gate-overlay" id="gate-overlay">
+    <div class="gate-card" id="gate-card">
+      <div class="eyebrow">A Little Secret</div>
+      <h2 class="display-title" style="font-size: clamp(1.65rem, 5vw, 2.1rem);">กรอก<em>วันเกิด</em>ก่อนเข้าเว็บ</h2>
+      <p class="subtitle" style="margin-top: 8px; font-size: 0.88rem;">ใส่วัน เดือน และปี พ.ศ. เพื่อเปิดของขวัญ</p>
+      <div class="gate-inputs">
+        <div class="gate-field">
+          <input type="text" id="gate-day" inputmode="numeric" maxlength="2" placeholder="DD" autocomplete="off" />
+          <label for="gate-day">วัน</label>
+        </div>
+        <div class="gate-field">
+          <input type="text" id="gate-month" inputmode="numeric" maxlength="2" placeholder="MM" autocomplete="off" />
+          <label for="gate-month">เดือน</label>
+        </div>
+        <div class="gate-field">
+          <input type="text" id="gate-year" inputmode="numeric" maxlength="4" placeholder="YYYY" autocomplete="off" />
+          <label for="gate-year">พ.ศ.</label>
+        </div>
+      </div>
+      <div class="gate-error" id="gate-error"></div>
+      <button class="btn-primary" id="gate-submit" style="width:100%;">เข้าสู่หน้าเว็บ</button>
+    </div>
+  </div>
+
   <canvas id="bg-canvas"></canvas>
   <canvas id="fw-canvas"></canvas>
   <canvas id="trail-canvas"></canvas>
@@ -1825,6 +1944,42 @@
     });
     document.getElementById('coupon-close').addEventListener('click', () => couponModal.classList.remove('open'));
     couponModal.addEventListener('click', (e) => { if (e.target === couponModal) couponModal.classList.remove('open'); });
+
+    /* Pre-cover Birthday Passcode Gate (30 / 12 / 2544) */
+    const gateOverlay = document.getElementById('gate-overlay');
+    const gateCard = document.getElementById('gate-card');
+    const gateDay = document.getElementById('gate-day');
+    const gateMonth = document.getElementById('gate-month');
+    const gateYear = document.getElementById('gate-year');
+    const gateError = document.getElementById('gate-error');
+
+    function checkBirthdayGate() {
+      const d = gateDay.value.trim();
+      const m = gateMonth.value.trim();
+      const y = gateYear.value.trim();
+      if ((d === '30') && (m === '12') && (y === '2544')) {
+        gateError.textContent = '';
+        softBurst(0.5, 0.5, 40);
+        gateOverlay.classList.add('unlocked');
+        setTimeout(() => { gateOverlay.style.display = 'none'; }, 580);
+      } else {
+        gateError.textContent = 'วันเกิดยังไม่ถูกต้อง ลองอีกครั้งนะครับ';
+        gateCard.classList.remove('shake');
+        void gateCard.offsetWidth;
+        gateCard.classList.add('shake');
+      }
+    }
+
+    document.getElementById('gate-submit').addEventListener('click', checkBirthdayGate);
+    [gateDay, gateMonth, gateYear].forEach((inp, idx, arr) => {
+      inp.addEventListener('input', () => {
+        inp.value = inp.value.replace(/\D/g, '');
+        if (idx < 2 && inp.value.length === 2) arr[idx + 1].focus();
+      });
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') checkBirthdayGate();
+      });
+    });
   </script>
 </body>
 </html>
