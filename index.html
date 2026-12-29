@@ -1816,9 +1816,9 @@
           analyser.getByteFrequencyData(data);
           let sum = 0; for (let i = 0; i < data.length; i++) sum += data[i];
           const avg = sum / data.length;
-          document.getElementById('mic-meter-fill').style.width = Math.min(100, avg * 2.2) + '%';
+          document.getElementById('mic-meter-fill').style.width = Math.min(100, avg * 4.2) + '%';
           if (cooldown > 0) cooldown--;
-          if (avg > 42 && cooldown === 0) { blowOutNextCandle(); cooldown = 28; }
+          if (avg > 14 && cooldown === 0) { blowOutNextCandle(); cooldown = 20; }
           if (extinguished < candleFlames.length) micRaf = requestAnimationFrame(listen);
         }
         listen();
